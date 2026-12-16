@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi perfil y CV</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css(v='footer-4')}">
+</head>
+<body id="inicio">
+<header th:replace="~{fragmentos/cabecera :: cabecera(${alumno}, ${fotoAlumno})}"></header>
+
+<main class="contenedor contenido">
+    <section class="introduccion">
+        <h1>Mi perfil y CV</h1>
+        <p>Gestiona tu información personal, académica y profesional.</p>
+    </section>
+
+    <!-- Navegación entre los datos personales y la vista previa del currículum. -->
+    <nav class="pestanas" th:if="${!modoCreacion}" aria-label="Apartados del perfil">
+        <a th:href="@{/cv(seccion='datos')}" th:classappend="${seccion == 'datos'} ? ' activa' : ''">Datos personales</a>
+        <a th:href="@{/cv(seccion='vista-previa', modoCreacion=${modoCreacion})}"
+           th:classappend="${seccion == 'vista-previa'} ? ' activa' : ''">Vista previa del CV</a>
+    </nav>
+
+    <section class="asistente-creacion" th:if="${modoCreacion}" aria-label="Progreso de creación del currículum">
+        <ol class="pasos-creacion">
+            <li th:each="paso, estado : ${pasosCreacion}"
+                th:class="${estado.index + 1 == pasoActual ? 'paso-actual' : (estado.index + 1 < pasoActual ? 'paso-completado' : '')}">
+                <span class="numero-paso" th:if="${estado.index + 1 < pasoActual}">✓</span>
+                <span class="numero-paso" th:unless="${estado.index + 1 < pasoActual}" th:text="${estado.index + 1}">1</span>
+                <span th:text="${paso.titulo}">Estudios</span>
+            </li>
+        </ol>
+    </section>
+
+    <!-- Datos personales, mostrados sin permitir su edición desde el perfil. -->
+    <section class="panel" th:if="${seccion == 'datos'}">
+        <div class="titulo-panel">
+            <div>
+                <h2>Datos personales</h2>
+                <p>Estos datos también aparecen en tu currículum.</p>
+            </div>
+        </div>
+        <div class="foto-alumno">
+            <img class="foto-datos" th:if="${fotoAlumno != null and !#strings.isEmpty(fotoAlumno)}"
+                 th:src="@{${fotoAlumno}}" th:alt="'Foto de ' + ${alumno.nombre}">
+            <span class="avatar-iniciales foto-datos" th:unless="${fotoAlumno != null and !#strings.isEmpty(fotoAlumno)}"
+                  th:text="${#strings.substring(alumno.nombre, 0, 1) + #strings.substring(alumno.apellidos, 0, 1)}">AA</span>
+        </div>
+        <dl class="datos-personales">
+            <div><dt>Nombre</dt><dd th:text="${alumno.nombre}">Nombre del alumno</dd></div>
+            <div><dt>Apellidos</dt><dd th:text="${alumno.apellidos}">Apellidos del alumno</dd></div>
+            <div><dt>Fecha de nacimiento</dt><dd th:text="${alumno.fechaNacimiento}">Fecha</dd></div>
+            <div><dt>DNI/NIE</dt><dd th:text="${alumno.dni}">Documento</dd></div>
+            <div><dt>Teléfono</dt><dd th:text="${alumno.telefono}">Teléfono</dd></div>
+            <div><dt>Correo electrónico</dt><dd th:text="${alumno.correo}">Correo</dd></div>
+            <div><dt>Dirección</dt><dd th:text="${alumno.direccion}">Dirección</dd></div>
+            <div><dt>Localidad</dt><dd th:text="${alumno.localidad}">Localidad</dd></div>
+            <div><dt>Nacionalidad</dt><dd th:text="${alumno.nacionalidad}">Nacionalidad</dd></div>
+        </dl>
+        <p class="secundario">Para corregir estos datos, contacta con Dirección.</p>
+        <a class="boton-accion" th:href="@{/cv(seccion='estudios', modoCreacion=true)}">Crear mi CV</a>
+    </section>
+
+    <!-- Formación académica. -->
+    <section class="panel" th:if="${seccion == 'estudios'}">
+        <div class="titulo-panel">
+            <div><h2>Estudios</h2><p>Añade las titulaciones que has realizado o estás cursando.</p></div>
+            <details class="desplegable">
+                <summary>＋ Añadir estudio</summary>
+                <form class="formulario" th:action="@{/cv/estudios/guardar}" th:object="${nuevaFormacion}" method="post">
+                    <label for="estudioNombre">Titulación</label>
+                    <input id="estudioNombre" type="text" th:field="*{nombre}" required>
+                    <label for="estudioCentro">Centro</label>
+                    <input id="estudioCentro" type="text" th:field="*{centro}">
+                    <div class="rejilla-formulario">
+                        <div class="campo"><label for="estudioInicio">Fecha de inicio</label><input id="estudioInicio" type="date" th:field="*{fechaInicio}"></div>
+                        <div class="campo"><label for="estudioFin">Fecha de fin</label><input id="estudioFin" type="date" th:field="*{fechaFin}"></div>
+                    </div>
+                    <label class="opcion"><input type="checkbox" th:field="*{enCurso}"> En curso</label>
+                    <label for="estudioDescripcion">Descripción</label>
+                    <textarea id="estudioDescripcion" th:field="*{descripcion}" rows="3" required></textarea>
+                    <button type="submit">Guardar estudio</button>
+                </form>
+            </details>
+        </div>
+        <p class="vacio" th:if="${#lists.isEmpty(curriculum.formaciones)}">Todavía no has añadido estudios.</p>
+        <article class="elemento" th:each="formacion : ${curriculum.formaciones}">
+            <div><h3 th:text="${formacion.nombre}">Titulación</h3>
+                <p th:text="${formacion.centro}">Centro educativo</p>
+                <p class="secundario"><span th:text="${formacion.fechaInicio}"></span> – <span th:text="${formacion.enCurso ? 'En curso' : formacion.fechaFin}"></span></p>
+            </div>
+            <details class="desplegable">
+                <summary>Editar</summary>
+                <form class="formulario" th:action="@{/cv/estudios/guardar}" method="post">
+                    <input type="hidden" name="idFormacion" th:value="${formacion.idFormacion}">
+                    <label>Titulación<input type="text" name="nombre" th:value="${formacion.nombre}" required></label>
+                    <label>Centro<input type="text" name="centro" th:value="${formacion.centro}"></label>
+                    <div class="rejilla-formulario">
+                        <div class="campo"><label>Fecha de inicio<input type="date" name="fechaInicio" th:value="${formacion.fechaInicio}"></label></div>
+                        <div class="campo"><label>Fecha de fin<input type="date" name="fechaFin" th:value="${formacion.fechaFin}"></label></div>
+                    </div>
+                    <label class="opcion"><input type="checkbox" name="enCurso" value="true" th:checked="${formacion.enCurso}"> En curso</label>
+                    <label>Descripción<textarea name="descripcion" th:text="${formacion.descripcion}" rows="3" required></textarea></label>
+                    <button type="submit">Guardar estudio</button>
+                </form>
+            </details>
+            <form th:action="@{/cv/estudios/eliminar}" method="post">
+                <input type="hidden" name="id" th:value="${formacion.idFormacion}">
+                <button class="boton-texto" type="submit">Eliminar</button>
+            </form>
+        </article>
+    </section>
+
+    <!-- Experiencia profesional. -->
+    <section class="panel" th:if="${seccion == 'experiencia'}">
+        <div class="titulo-panel">
+            <div><h2>Experiencia profesional</h2><p>Registra los puestos de trabajo que quieras mostrar en tu CV.</p></div>
+            <details class="desplegable">
+                <summary>＋ Añadir experiencia</summary>
+                <form class="formulario" th:action="@{/cv/experiencia/guardar}" th:object="${nuevaExperiencia}" method="post">
+                    <label for="puestoNuevo">Puesto</label><input id="puestoNuevo" type="text" th:field="*{nombre}" required>
+                    <label for="empresaNueva">Empresa</label><input id="empresaNueva" type="text" th:field="*{empresa}">
+                    <div class="rejilla-formulario">
+                        <div class="campo"><label for="experienciaInicioNueva">Fecha de inicio</label><input id="experienciaInicioNueva" type="date" th:field="*{fechaInicio}"></div>
+                        <div class="campo"><label for="experienciaFinNueva">Fecha de fin</label><input id="experienciaFinNueva" type="date" th:field="*{fechaFin}"></div>
+                    </div>
+                    <label class="opcion"><input type="checkbox" th:field="*{trabajoActual}"> Trabajo actualmente aquí</label>
+                    <label for="funcionesNuevas">Funciones y responsabilidades</label><textarea id="funcionesNuevas" th:field="*{descripcion}" rows="4" required></textarea>
+                    <button type="submit">Guardar experiencia</button>
+                </form>
+            </details>
+        </div>
+        <p class="vacio" th:if="${#lists.isEmpty(curriculum.experiencias)}">Todavía no has añadido experiencia.</p>
+        <article class="elemento" th:each="experiencia : ${curriculum.experiencias}">
+            <div><h3 th:text="${experiencia.nombre}">Puesto</h3>
+                <p><span th:text="${experiencia.empresa}">Empresa</span></p>
+                <p class="secundario"><span th:text="${experiencia.fechaInicio}"></span> – <span th:text="${experiencia.trabajoActual ? 'Actualidad' : experiencia.fechaFin}"></span></p>
+                <p th:text="${experiencia.descripcion}">Funciones y responsabilidades</p>
+            </div>
+            <details class="desplegable">
+                <summary>Editar</summary>
+                <form class="formulario" th:action="@{/cv/experiencia/guardar}" method="post">
+                    <input type="hidden" name="idExperiencia" th:value="${experiencia.idExperiencia}">
+                    <label>Puesto<input type="text" name="nombre" th:value="${experiencia.nombre}" required></label>
+                    <label>Empresa<input type="text" name="empresa" th:value="${experiencia.empresa}"></label>
+                    <div class="rejilla-formulario">
+                        <div class="campo"><label>Fecha de inicio<input type="date" name="fechaInicio" th:value="${experiencia.fechaInicio}"></label></div>
+                        <div class="campo"><label>Fecha de fin<input type="date" name="fechaFin" th:value="${experiencia.fechaFin}"></label></div>
+                    </div>
+                    <label class="opcion"><input type="checkbox" name="trabajoActual" value="true" th:checked="${experiencia.trabajoActual}"> Trabajo actualmente aquí</label>
+                    <label>Funciones y responsabilidades<textarea name="descripcion" th:text="${experiencia.descripcion}" rows="4" required></textarea></label>
+                    <button type="submit">Guardar experiencia</button>
+                </form>
+            </details>
+            <form th:action="@{/cv/experiencia/eliminar}" method="post">
+                <input type="hidden" name="id" th:value="${experiencia.idExperiencia}">
+                <button class="boton-texto" type="submit">Eliminar</button>
+            </form>
+        </article>
+    </section>
+
+    <!-- Cursos y certificaciones. -->
+    <section class="panel" th:if="${seccion == 'cursos'}">
+        <div class="titulo-panel">
+            <div><h2>Cursos y certificaciones</h2><p>Incluye cursos y certificados relevantes.</p></div>
+            <details class="desplegable">
+                <summary>＋ Añadir curso</summary>
+                <form class="formulario" th:action="@{/cv/cursos/guardar}" th:object="${nuevoCurso}" method="post">
+                    <label>Curso o certificado<input type="text" th:field="*{nombre}" required></label>
+                    <label>Entidad formadora<input type="text" th:field="*{entidadFormadora}"></label>
+                    <label>Fecha de obtención<input type="date" th:field="*{fechaObtencion}"></label>
+                    <label>Duración en horas<input type="number" min="1" th:field="*{duracionHoras}"></label>
+                    <button type="submit">Guardar curso</button>
+                </form>
+            </details>
+        </div>
+        <p class="vacio" th:if="${#lists.isEmpty(curriculum.cursos)}">Todavía no has añadido cursos.</p>
+        <article class="elemento" th:each="curso : ${curriculum.cursos}">
+            <div><h3 th:text="${curso.nombre}">Curso</h3><p th:text="${curso.entidadFormadora}">Entidad formadora</p>
+                <p class="secundario"><span th:text="${curso.fechaObtencion}"></span><span th:if="${curso.duracionHoras != null}" th:text="${' · ' + curso.duracionHoras + ' horas'}"></span></p>
+            </div>
+            <details class="desplegable">
+                <summary>Editar</summary>
+                <form class="formulario" th:action="@{/cv/cursos/guardar}" method="post">
+                    <input type="hidden" name="idCurso" th:value="${curso.idCurso}">
+                    <label>Curso o certificado<input type="text" name="nombre" th:value="${curso.nombre}" required></label>
+                    <label>Entidad formadora<input type="text" name="entidadFormadora" th:value="${curso.entidadFormadora}"></label>
+                    <label>Fecha de obtención<input type="date" name="fechaObtencion" th:value="${curso.fechaObtencion}"></label>
+                    <label>Duración en horas<input type="number" name="duracionHoras" min="1" th:value="${curso.duracionHoras}"></label>
+                    <button type="submit">Guardar curso</button>
+                </form>
+            </details>
+            <form th:action="@{/cv/cursos/eliminar}" method="post"><input type="hidden" name="id" th:value="${curso.idCurso}"><button class="boton-texto" type="submit">Eliminar</button></form>
+        </article>
+    </section>
+
+    <!-- Competencias y nivel. -->
+    <section class="panel" th:if="${seccion == 'competencias'}">
+        <div class="titulo-panel">
+            <div><h2>Competencias</h2><p>Destaca las habilidades que quieras incluir en tu currículum.</p></div>
+            <details class="desplegable">
+                <summary>＋ Añadir competencia</summary>
+                <form class="formulario" th:action="@{/cv/competencias/guardar}" th:object="${nuevaAptitud}" method="post">
+                    <label>Competencia<input type="text" th:field="*{nombre}" required></label>
+                    <label>Nivel<select th:field="*{nivel}"><option value="">Selecciona un nivel</option><option value="Básico">Básico</option><option value="Intermedio">Intermedio</option><option value="Avanzado">Avanzado</option></select></label>
+                    <button type="submit">Guardar competencia</button>
+                </form>
+            </details>
+        </div>
+        <p class="vacio" th:if="${#lists.isEmpty(curriculum.aptitudes)}">Todavía no has añadido competencias.</p>
+        <article class="elemento" th:each="aptitud : ${curriculum.aptitudes}">
+            <div><h3 th:text="${aptitud.nombre}">Competencia</h3><p class="secundario" th:text="${aptitud.nivel}">Nivel</p></div>
+            <details class="desplegable">
+                <summary>Editar</summary>
+                <form class="formulario" th:action="@{/cv/competencias/guardar}" method="post">
+                    <input type="hidden" name="id" th:value="${aptitud.id}">
+                    <label>Competencia<input type="text" name="nombre" th:value="${aptitud.nombre}" required></label>
+                    <label>Nivel<select name="nivel"><option value="">Selecciona un nivel</option><option value="Básico" th:selected="${aptitud.nivel == 'Básico'}">Básico</option><option value="Intermedio" th:selected="${aptitud.nivel == 'Intermedio'}">Intermedio</option><option value="Avanzado" th:selected="${aptitud.nivel == 'Avanzado'}">Avanzado</option></select></label>
+                    <button type="submit">Guardar competencia</button>
+                </form>
+            </details>
+            <form th:action="@{/cv/competencias/eliminar}" method="post"><input type="hidden" name="id" th:value="${aptitud.id}"><button class="boton-texto" type="submit">Eliminar</button></form>
+        </article>
+    </section>
+
+    <!-- Idiomas. -->
+    <section class="panel" th:if="${seccion == 'idiomas'}">
+        <div class="titulo-panel">
+            <div><h2>Idiomas</h2><p>Indica los idiomas que conoces y tu nivel.</p></div>
+            <details class="desplegable">
+                <summary>＋ Añadir idioma</summary>
+                <form class="formulario" th:action="@{/cv/idiomas/guardar}" th:object="${nuevoIdioma}" method="post">
+                    <label>Idioma<input type="text" th:field="*{nombre}" required></label>
+                    <label>Nivel<select th:field="*{nivel}"><option value="">Selecciona un nivel</option><option value="A1">A1</option><option value="A2">A2</option><option value="B1">B1</option><option value="B2">B2</option><option value="C1">C1</option><option value="C2">C2</option><option value="Nativo">Nativo</option></select></label>
+                    <button type="submit">Guardar idioma</button>
+                </form>
+            </details>
+        </div>
+        <p class="vacio" th:if="${#lists.isEmpty(curriculum.idiomas)}">Todavía no has añadido idiomas.</p>
+        <article class="elemento" th:each="idioma : ${curriculum.idiomas}">
+            <div><h3 th:text="${idioma.nombre}">Idioma</h3><p class="secundario" th:text="${idioma.nivel}">Nivel</p></div>
+            <details class="desplegable">
+                <summary>Editar</summary>
+                <form class="formulario" th:action="@{/cv/idiomas/guardar}" method="post">
+                    <input type="hidden" name="idIdioma" th:value="${idioma.idIdioma}">
+                    <label>Idioma<input type="text" name="nombre" th:value="${idioma.nombre}" required></label>
+                    <label>Nivel<select name="nivel"><option value="">Selecciona un nivel</option><option value="A1" th:selected="${idioma.nivel == 'A1'}">A1</option><option value="A2" th:selected="${idioma.nivel == 'A2'}">A2</option><option value="B1" th:selected="${idioma.nivel == 'B1'}">B1</option><option value="B2" th:selected="${idioma.nivel == 'B2'}">B2</option><option value="C1" th:selected="${idioma.nivel == 'C1'}">C1</option><option value="C2" th:selected="${idioma.nivel == 'C2'}">C2</option><option value="Nativo" th:selected="${idioma.nivel == 'Nativo'}">Nativo</option></select></label>
+                    <button type="submit">Guardar idioma</button>
+                </form>
+            </details>
+            <form th:action="@{/cv/idiomas/eliminar}" method="post"><input type="hidden" name="id" th:value="${idioma.idIdioma}"><button class="boton-texto" type="submit">Eliminar</button></form>
+        </article>
+    </section>
+
+    <!-- Resumen imprimible del currículum. -->
+    <section class="panel vista-cv" th:if="${seccion == 'vista-previa'}">
+        <h2>Vista previa del currículum</h2>
+        <p>El documento se compone con la información guardada en las pestañas anteriores.</p>
+        <article class="documento-cv">
+            <h1 th:text="${alumno.nombre + ' ' + alumno.apellidos}">Nombre Apellido</h1>
+            <p th:text="${alumno.correo}">correo@example.com</p>
+            <p th:text="${alumno.telefono}">Teléfono</p>
+            <h2>Formación académica</h2>
+            <ul><li th:each="formacion : ${curriculum.formaciones}" th:text="${formacion.nombre + ' · ' + formacion.centro}">Formación</li></ul>
+            <h2>Experiencia</h2>
+            <ul><li th:each="experiencia : ${curriculum.experiencias}" th:text="${experiencia.nombre + ' · ' + experiencia.empresa}">Experiencia</li></ul>
+            <h2>Cursos y competencias</h2>
+            <ul><li th:each="curso : ${curriculum.cursos}" th:text="${curso.nombre}">Curso</li>
+                <li th:each="aptitud : ${curriculum.aptitudes}" th:text="${aptitud.nombre + ' · ' + aptitud.nivel}">Competencia</li></ul>
+            <h2>Idiomas</h2>
+            <ul><li th:each="idioma : ${curriculum.idiomas}" th:text="${idioma.nombre + ' · ' + idioma.nivel}">Idioma</li></ul>
+        </article>
+        <p class="secundario">Esta vista reúne la información guardada en las pestañas del perfil.</p>
+        <a class="boton-descarga" th:href="@{/cv/descargar}">Descargar CV en PDF</a>
+    </section>
+
+    <nav class="navegacion-asistente" th:if="${modoCreacion}" aria-label="Navegación de creación del currículum">
+        <a class="boton-cancelar" th:href="@{/cv(seccion='datos')}" th:text="${'Cancelar creación'}">Cancelar creación</a>
+        <a class="boton-anterior" th:if="${seccionAnterior != null}"
+           th:href="@{/cv(seccion=${seccionAnterior}, modoCreacion=true)}"
+           th:text="${'Volver a ' + tituloAnterior}">Volver</a>
+        <a class="boton-siguiente" th:if="${seccionSiguiente != null}"
+           th:href="@{/cv(seccion=${seccionSiguiente}, modoCreacion=true)}"
+           th:text="${'Continuar a ' + tituloSiguiente}">Continuar</a>
+        <a class="boton-siguiente" th:if="${seccionSiguiente == null}"
+           th:href="@{/cv(seccion='datos')}" th:text="'Finalizar y volver al perfil'">Finalizar</a>
+    </nav>
+</main>
+<footer th:replace="~{fragmentos/pie :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<footer xmlns:th="http://www.thymeleaf.org" th:fragment="pie" class="pie-sitio">
+    <div class="pie-contenedor">
+        <div class="pie-columnas">
+            <section class="pie-presentacion">
+                <div class="pie-identidad">
+                    <img th:src="@{/imagenes/logo-altair.png}" alt="" class="logo-pie">
+                    <h2>Altair FP</h2>
+                </div>
+                <p>Centro Educativo Altair. Formación profesional y acompañamiento para el desarrollo académico y laboral.</p>
+            </section>
+
+            <nav class="pie-enlaces" aria-label="Enlaces directos">
+                <h2>Enlaces directos</h2>
+                <ul>
+                    <li><a th:href="@{/cv(seccion='datos')}">Datos personales</a></li>
+                    <li><a th:href="@{/cv(seccion='vista-previa')}">Vista previa del CV</a></li>
+                    <li><a th:href="@{/cv/descargar}">Descargar currículum</a></li>
+                </ul>
+            </nav>
+
+            <nav class="pie-enlaces" aria-label="Servicios del currículum">
+                <h2>Servicios digitales</h2>
+                <ul>
+                    <li><a th:href="@{/cv(seccion='estudios', modoCreacion=true)}">Crear mi currículum</a></li>
+                    <li><a th:href="@{/cv(seccion='datos')}">Perfil del alumno</a></li>
+                    <li><a href="#inicio">Volver arriba</a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="pie-inferior">
+            <p>© 2026 Centro Educativo Altair. Todos los derechos reservados.</p>
+            <div class="pie-utilidades">
+                <span>Aviso legal y Política de Privacidad</span>
+                <a href="#inicio">Volver arriba ↑</a>
+            </div>
+        </div>
+    </div>
+</footer>

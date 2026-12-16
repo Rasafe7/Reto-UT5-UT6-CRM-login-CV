@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso al currículum</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<main class="contenedor acceso">
+    <section class="tarjeta" aria-labelledby="titulo-acceso">
+        <h1 id="titulo-acceso">Inicio de sesión</h1>
+        <p>Introduce tus datos para acceder.</p>
+
+        <p class="error" th:if="${error}" th:text="${error}" role="alert"></p>
+
+        <form th:action="@{/login}" method="post">
+            <label for="correo">Correo electrónico</label>
+            <input id="correo" name="correo" type="email" required autocomplete="username"
+                   th:value="${correo}">
+
+            <label for="contrasenia">Contraseña</label>
+            <div class="campo-contrasena">
+                <input id="contrasenia" name="contrasenia" type="password" required
+                       autocomplete="current-password">
+                <button class="boton-mostrar-contrasena" id="mostrar-contrasena" type="button"
+                        aria-controls="contrasenia" aria-label="Mostrar contraseña" aria-pressed="false">
+                    <svg class="icono-ojo icono-ojo-abierto" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <svg class="icono-ojo icono-ojo-tachado" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m3 3 18 18"></path>
+                        <path d="M10.6 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4-.8"></path>
+                        <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <button type="submit">Iniciar sesión</button>
+        </form>
+    </section>
+</main>
+<script>
+    const campoContrasena = document.getElementById("contrasenia");
+    const botonMostrarContrasena = document.getElementById("mostrar-contrasena");
+
+    botonMostrarContrasena.addEventListener("click", () => {
+        const mostrar = campoContrasena.type === "password";
+        campoContrasena.type = mostrar ? "text" : "password";
+        botonMostrarContrasena.setAttribute("aria-pressed", String(mostrar));
+        botonMostrarContrasena.setAttribute(
+            "aria-label",
+            mostrar ? "Ocultar contraseña" : "Mostrar contraseña"
+        );
+    });
+</script>
+</body>
+</html>

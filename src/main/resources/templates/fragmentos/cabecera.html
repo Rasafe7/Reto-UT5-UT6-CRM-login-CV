@@ -1,0 +1,22 @@
+<header xmlns:th="http://www.thymeleaf.org" th:fragment="cabecera(alumno, fotoAlumno)" class="cabecera">
+    <div class="contenedor barra">
+        <a class="marca" th:href="@{/cv(seccion='datos')}" aria-label="Inicio del perfil">
+            <img class="logo-colegio" th:src="@{/imagenes/logo-altair.png}" alt="Altair Centro Educativo">
+        </a>
+        <div class="usuario-sesion">
+            <details class="menu-perfil">
+                <summary class="perfil-alumno" aria-label="Abrir menú del perfil">
+                    <img class="foto-perfil" th:if="${fotoAlumno != null and !#strings.isEmpty(fotoAlumno)}"
+                         th:src="@{${fotoAlumno}}" th:alt="'Foto de ' + ${alumno.nombre}">
+                    <span class="avatar-iniciales" th:unless="${fotoAlumno != null and !#strings.isEmpty(fotoAlumno)}"
+                          th:text="${#strings.substring(alumno.nombre, 0, 1) + #strings.substring(alumno.apellidos, 0, 1)}">AA</span>
+                    <span class="nombre-perfil" th:text="${alumno.nombre + ' ' + alumno.apellidos}">Nombre del alumno</span>
+                    <span class="flecha-perfil" aria-hidden="true">⌄</span>
+                </summary>
+                <form class="formulario-salida" th:action="@{/logout}" method="post">
+                    <button class="boton-secundario" type="submit">Cerrar sesión</button>
+                </form>
+            </details>
+        </div>
+    </div>
+</header>
