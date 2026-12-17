@@ -50,7 +50,7 @@
         <dl class="datos-personales">
             <div><dt>Nombre</dt><dd th:text="${alumno.nombre}">Nombre del alumno</dd></div>
             <div><dt>Apellidos</dt><dd th:text="${alumno.apellidos}">Apellidos del alumno</dd></div>
-            <div><dt>Fecha de nacimiento</dt><dd th:text="${alumno.fechaNacimiento}">Fecha</dd></div>
+            <div><dt>Fecha de nacimiento</dt> <dd th:text="${alumno.fechaNacimiento != null ? #temporals.format(alumno.fechaNacimiento, 'dd/MM/yyyy') : 'No indicada'}"></dd></div>
             <div><dt>DNI/NIE</dt><dd th:text="${alumno.dni}">Documento</dd></div>
             <div><dt>Teléfono</dt><dd th:text="${alumno.telefono}">Teléfono</dd></div>
             <div><dt>Correo electrónico</dt><dd th:text="${alumno.correo}">Correo</dd></div>

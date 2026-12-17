@@ -27,6 +27,16 @@ body {
     place-items: center;
 }
 
+/* Fondo exclusivo de la página de inicio de sesión. */
+.pagina-login {
+    background-image: linear-gradient(rgba(16, 26, 45, 0.48), rgba(16, 26, 45, 0.48)),
+        url("/imagenes/colegio.jpg");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: fixed;
+}
+
 .contenido {
     display: grid;
     gap: 1rem;
