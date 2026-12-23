@@ -7,6 +7,7 @@ import th.cv.entidades.Curso;
 import th.cv.entidades.Experiencia;
 import th.cv.entidades.Formacion;
 import th.cv.entidades.Idioma;
+import th.cv.excepciones.RecursoNoEncontradoExcepcion;
 import th.cv.repositorios.AlumnoRepository;
 import th.cv.repositorios.CurriculumRepository;
 import org.springframework.stereotype.Service;
@@ -38,14 +39,14 @@ public class ServicioCurriculum {
      *
      * @param idAlumno identificador del alumno
      * @return currículum asociado al alumno
-     * @throws IllegalArgumentException si no existe el alumno
+     * @throws RecursoNoEncontradoExcepcion si no existe el alumno
      */
     @Transactional
     public Curriculum obtenerOCrear(Long idAlumno) {
         Curriculum curriculum = curriculumRepository.findByAlumno_IdAlumno(idAlumno)
                 .orElseGet(() -> {
                     Alumno alumno = alumnoRepository.findById(idAlumno)
-                            .orElseThrow(() -> new IllegalArgumentException("No se encontró el alumno."));
+                            .orElseThrow(() -> new RecursoNoEncontradoExcepcion("No se encontró el alumno."));
 
                     Curriculum nuevoCurriculum = new Curriculum();
                     nuevoCurriculum.setAlumno(alumno);
@@ -73,7 +74,7 @@ public class ServicioCurriculum {
         Experiencia experiencia = curriculum.getExperiencias().stream()
                 .filter(item -> item.getIdExperiencia().equals(datos.getIdExperiencia()))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No se encontró la experiencia."));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("No se encontró la experiencia."));
         experiencia.setNombre(datos.getNombre());
         experiencia.setEmpresa(datos.getEmpresa());
         experiencia.setFechaInicio(datos.getFechaInicio());
@@ -89,7 +90,7 @@ public class ServicioCurriculum {
         Experiencia experiencia = curriculum.getExperiencias().stream()
                 .filter(item -> item.getIdExperiencia().equals(idExperiencia))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No se encontró la experiencia."));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("No se encontró la experiencia."));
         curriculum.removeExperiencia(experiencia);
     }
 
@@ -105,7 +106,7 @@ public class ServicioCurriculum {
         Formacion formacion = curriculum.getFormaciones().stream()
                 .filter(item -> item.getIdFormacion().equals(datos.getIdFormacion()))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No se encontró la formación."));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("No se encontró la formación."));
         formacion.setNombre(datos.getNombre());
         formacion.setCentro(datos.getCentro());
         formacion.setFechaInicio(datos.getFechaInicio());
@@ -121,7 +122,7 @@ public class ServicioCurriculum {
         Formacion formacion = curriculum.getFormaciones().stream()
                 .filter(item -> item.getIdFormacion().equals(idFormacion))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No se encontró la formación."));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("No se encontró la formación."));
         curriculum.removeFormacion(formacion);
     }
 
@@ -137,7 +138,7 @@ public class ServicioCurriculum {
         Curso curso = curriculum.getCursos().stream()
                 .filter(item -> item.getIdCurso().equals(datos.getIdCurso()))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No se encontró el curso."));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("No se encontró el curso."));
         curso.setNombre(datos.getNombre());
         curso.setEntidadFormadora(datos.getEntidadFormadora());
         curso.setFechaObtencion(datos.getFechaObtencion());
@@ -151,7 +152,7 @@ public class ServicioCurriculum {
         Curso curso = curriculum.getCursos().stream()
                 .filter(item -> item.getIdCurso().equals(idCurso))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No se encontró el curso."));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("No se encontró el curso."));
         curriculum.removeCurso(curso);
     }
 
@@ -167,7 +168,7 @@ public class ServicioCurriculum {
         Aptitud aptitud = curriculum.getAptitudes().stream()
                 .filter(item -> item.getId().equals(datos.getId()))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No se encontró la aptitud."));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("No se encontró la aptitud."));
         aptitud.setNombre(datos.getNombre());
         aptitud.setNivel(datos.getNivel());
     }
@@ -179,7 +180,7 @@ public class ServicioCurriculum {
         Aptitud aptitud = curriculum.getAptitudes().stream()
                 .filter(item -> item.getId().equals(idAptitud))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No se encontró la aptitud."));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("No se encontró la aptitud."));
         curriculum.removeAptitud(aptitud);
     }
 
@@ -195,7 +196,7 @@ public class ServicioCurriculum {
         Idioma idioma = curriculum.getIdiomas().stream()
                 .filter(item -> item.getIdIdioma().equals(datos.getIdIdioma()))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No se encontró el idioma."));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("No se encontró el idioma."));
         idioma.setNombre(datos.getNombre());
         idioma.setNivel(datos.getNivel());
     }
@@ -207,7 +208,7 @@ public class ServicioCurriculum {
         Idioma idioma = curriculum.getIdiomas().stream()
                 .filter(item -> item.getIdIdioma().equals(idIdioma))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No se encontró el idioma."));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("No se encontró el idioma."));
         curriculum.removeIdioma(idioma);
     }
 }

@@ -1,10 +1,10 @@
 package th.cv.controladores;
 
 import th.cv.entidades.Alumno;
+import th.cv.excepciones.CredencialesInvalidasExcepcion;
 import th.cv.servicios.ServicioAutenticacion;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -39,15 +39,11 @@ public class ControladorAutenticacion {
     @PostMapping("/login")
     public String procesarLogin(@RequestParam("correo") String correo,
                                 @RequestParam("contrasenia") String contrasenia,
-                                HttpSession sesion,
-                                Model modelo) {
-        return servicioAutenticacion.autenticar(correo, contrasenia)
-                .map(alumno -> iniciarSesion(alumno, sesion))
-                .orElseGet(() -> {
-                    modelo.addAttribute("error", "El correo o la contraseña no son correctos.");
-                    modelo.addAttribute("correo", correo);
-                    return "login";
-                });
+                                HttpSession sesion) {
+        Alumno alumno = servicioAutenticacion.autenticar(correo, contrasenia)
+                .orElseThrow(() -> new CredencialesInvalidasExcepcion(
+                        "El correo o la contraseña no son correctos."));
+        return iniciarSesion(alumno, sesion);
     }
 
     /** Finaliza la sesión actual. */

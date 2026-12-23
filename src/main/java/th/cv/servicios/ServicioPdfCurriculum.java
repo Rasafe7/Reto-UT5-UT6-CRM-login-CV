@@ -7,6 +7,8 @@ import th.cv.entidades.Curso;
 import th.cv.entidades.Experiencia;
 import th.cv.entidades.Formacion;
 import th.cv.entidades.Idioma;
+import th.cv.excepciones.ErrorPdfExcepcion;
+import th.cv.excepciones.RecursoNoEncontradoExcepcion;
 import th.cv.repositorios.CurriculumRepository;
 import org.openpdf.text.Document;
 import org.openpdf.text.DocumentException;
@@ -73,7 +75,7 @@ public class ServicioPdfCurriculum {
     @Transactional(readOnly = true)
     public byte[] generarPdf(Long idAlumno) {
         Curriculum curriculum = curriculumRepository.findByAlumno_IdAlumno(idAlumno)
-                .orElseThrow(() -> new IllegalArgumentException("El alumno todavía no tiene un currículum."));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("El alumno todavía no tiene un currículum."));
 
         ByteArrayOutputStream salida = new ByteArrayOutputStream();
         try (Document documento = new Document(PageSize.A4, 42, 42, 38, 38)) {
@@ -126,7 +128,7 @@ public class ServicioPdfCurriculum {
                 documento.add(vacio);
             }
         } catch (DocumentException | IOException excepcion) {
-            throw new IllegalStateException("No se pudo generar el PDF del currículum.", excepcion);
+            throw new ErrorPdfExcepcion("No se pudo generar el PDF del currículum.", excepcion);
         }
 
         return salida.toByteArray();
@@ -203,7 +205,7 @@ public class ServicioPdfCurriculum {
             try {
                 lienzo.addImage(fotoAjustada);
             } catch (DocumentException excepcion) {
-                throw new IllegalStateException("No se pudo dibujar la foto del alumno en el PDF.", excepcion);
+                throw new ErrorPdfExcepcion("No se pudo dibujar la foto del alumno en el PDF.", excepcion);
             } finally {
                 lienzo.restoreState();
             }
